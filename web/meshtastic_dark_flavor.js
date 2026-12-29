@@ -1,0 +1,41 @@
+// meshtastic_dark_flavor.js — High-contrast Protomaps dark flavor for offline MapLibre GL JS
+export function buildMeshtasticDarkFlavor(basemaps) {
+  const base = basemaps.namedFlavor("dark");
+  return {
+    ...base,
+    background: "#151f2d",
+    earth: "#182332",
+    park_a: "#11494f",
+    park_b: "#104148",
+    wood_a: "#0f3f45",
+    wood_b: "#0e3940",
+    scrub_a: "#113d43",
+    scrub_b: "#103940",
+    grass: "#13474d",
+    farmland: "#162938",
+    water: "#0c3556",
+    buildings: "#202f43",
+    highway: "#6384ad",
+    highway_casing: "#0c141f",
+    major: "#506e92",
+    major_casing: "#0d1520",
+    medium: "#415a78",
+    medium_casing: "#0d1520",
+    minor_a: "#334863",
+    minor_b: "#2c3f57",
+    minor_casing: "#0e1724",
+    other: "#2a3c52",
+    link: "#4a6688",
+    railway: "#475f7b",
+    roads_label_major: "#e2e8f0",
+    roads_label_major_halo: "#0c141f",
+    roads_label_minor: "#cbd5e1",
+    roads_label_minor_halo: "#0c141f",
+    water_label: "#38bdf8",
+    water_label_halo: "#091b2c",
+    city_label: "#f1f5f9",
+    city_label_halo: "#0b1320",
+    subplace_label: "#cbd5e1",
+    subplace_label_halo: "#0b1320"
+  };
+}

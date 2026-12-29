@@ -1,0 +1,142 @@
+digraph ZapUIStateMachine {
+    rankdir=LR;
+    graph [
+        fontname="DejaVu Sans",
+        fontsize=13,
+        bgcolor="#0d1520",
+        fontcolor="#f8fafc",
+        pad="0.45",
+        nodesep="0.55",
+        ranksep="0.95",
+        splines=true,
+        overlap=false,
+        compound=true
+    ];
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="DejaVu Sans",
+        fontsize=11,
+        margin="0.20,0.12",
+        penwidth=2.2,
+        fontcolor="#f8fafc"
+    ];
+    edge [
+        fontname="DejaVu Sans",
+        fontsize=10,
+        penwidth=2.2,
+        fontcolor="#f8fafc",
+        arrowsize=0.85
+    ];
+
+    START [shape=circle, label="Start", width=0.55, fixedsize=true, fillcolor="#0284c7", color="#38bdf8", fontsize=10];
+
+    subgraph cluster_base {
+        label="  1. Basiszustaende (Offline-Karte + 3D-Kompass oben, z=1..45)  ";
+        color="#38bdf8";
+        penwidth=1.8;
+        style="rounded,filled";
+        fillcolor="#111b2b";
+
+        MAP_IDLE [
+            label="MAP_IDLE\nKarte frei (kein Ziel)\nUnten: Lupe | Opt | START(aus)\nLinks: + / - / GPS\nIst-Tempo: Nacht/Tag/Rot(Morse)",
+            fillcolor="#172a45", color="#38bdf8"
+        ];
+        MAP_ROUTING [
+            label="MAP_ROUTING (transient)\nBestaetigung (Route) + Fortschritt\nAuto-Hide bei Erfolg / Abbruch",
+            fillcolor="#3b2608", color="#f59e0b"
+        ];
+        MAP_ROUTE_READY [
+            label="MAP_ROUTE_READY\nHoehenprofil (inkl. LoRa-LOS & Fresnel im Luft-Mode)\nPfeil-Taste: Alternativen / LOS-Masten\nModus-Taste: Auto/Rad/Scooter/Fuss/Luft\nSlider oben: Karte 3D in Fahrtrichtung",
+            fillcolor="#0c3b36", color="#22c55e"
+        ];
+        NAV_ACTIVE [
+            label="NAV_ACTIVE (GPS / Demo)\nRestdistanz / ETA / Stopp\nAuto-Rezentrierung + 3D-Fahrtansicht",
+            fillcolor="#134e2a", color="#4ade80"
+        ];
+    }
+
+    subgraph cluster_l1 {
+        label="  2. Level-1 Overlays (z=46..55)  ";
+        color="#60a5fa";
+        penwidth=1.8;
+        style="rounded,filled";
+        fillcolor="#131f33";
+
+        DEST_INPUT [
+            label="DEST_INPUT (z=52)\nStart/Ziel/Stopps (+ / X)\nTastatur erst bei Feld-Fokus\nFooter: Route | Modus | ESC",
+            fillcolor="#1e3150", color="#60a5fa"
+        ];
+        OPT_SHEET [
+            label="OPT_SHEET (z=55)\nSprache (DE/EN/FR/TR/RU/PT), Tempo, Audio\nFooter: POI | List | Status | ESC",
+            fillcolor="#1e3150", color="#60a5fa"
+        ];
+        TURN_OVERLAY [
+            label="TURN_OVERLAY (z=46)\nTransparente Abbiegepunkte\n+ Strassenklasse / Feldweg / Schotter",
+            fillcolor="#19344c", color="#38bdf8"
+        ];
+    }
+
+    subgraph cluster_l2 {
+        label="  3. Level-2 Sub-Sheets, Kartenpunkt & BTC-Bruecke (z=58..66)  ";
+        color="#c084fc";
+        penwidth=1.8;
+        style="rounded,filled";
+        fillcolor="#1c1833";
+
+        POI_SHEET [
+            label="POI_SHEET (z=58)\n12 Kacheln (6x2) inkl. Service, Port, Funk/LoRa\nLive-Tabelle mit Tel / Mail / Web",
+            fillcolor="#2e1e4d", color="#c084fc"
+        ];
+        STATUS_SHEET [
+            label="STATUS_SHEET (z=58)\nGPS, Kompass, Funkzellen, WLAN\nLoRa-Nodes (BLE), Speicher, Version",
+            fillcolor="#2e1e4d", color="#c084fc"
+        ];
+        LIST_SHEET [
+            label="LIST_SHEET (z=58)\nEigene POIs & Routen-Stopps\nImport / Export",
+            fillcolor="#2e1e4d", color="#c084fc"
+        ];
+        TOUCH_MODAL [
+            label="TOUCH_MODAL (z=66)\nKartenpunkt (1s Touch / Rechtsklick)\nStart | Ziel | + Stopp | Abbrechen",
+            fillcolor="#4c182c", color="#fb7185"
+        ];
+        BTC_APP [
+            label="Companion App: crlgilibn/btc\nMeshCore BLE + USB-OTG (E2E IOU & Raw-TX)\nEmbedded Bitcoin Core Node (arm64)\nNutzt ZAP Offline-Tiles (:8092)",
+            fillcolor="#3b2206", color="#f7931a"
+        ];
+    }
+
+    START -> MAP_IDLE [label="App-Start", color="#38bdf8"];
+    MAP_ROUTING -> MAP_ROUTE_READY [label="ok", color="#4ade80"];
+    MAP_ROUTING -> MAP_IDLE [label="X / Fehler", color="#fbbf24", style=dashed];
+    MAP_ROUTE_READY -> MAP_ROUTING [label="Pfeil / Modus + Bestaetigen", color="#38bdf8"];
+    MAP_ROUTE_READY -> NAV_ACTIVE [label="START", color="#4ade80"];
+    NAV_ACTIVE -> MAP_ROUTE_READY [label="Stopp / Ziel", color="#fbbf24", style=dashed];
+
+    MAP_IDLE -> DEST_INPUT [label="Lupe", color="#93c5fd"];
+    MAP_ROUTE_READY -> DEST_INPUT [label="Lupe", color="#93c5fd"];
+    DEST_INPUT -> MAP_ROUTING [label="Route", color="#4ade80"];
+    DEST_INPUT -> MAP_IDLE [label="ESC / Back", color="#fbbf24", style=dashed];
+
+    MAP_IDLE -> OPT_SHEET [label="Opt", color="#93c5fd"];
+    MAP_ROUTE_READY -> OPT_SHEET [label="Opt", color="#93c5fd"];
+    OPT_SHEET -> MAP_ROUTE_READY [label="ESC / Back", color="#fbbf24", style=dashed];
+
+    MAP_ROUTE_READY -> TURN_OVERLAY [label="Tap Strasse", color="#38bdf8"];
+    NAV_ACTIVE -> TURN_OVERLAY [label="Tap Strasse", color="#38bdf8"];
+    TURN_OVERLAY -> MAP_ROUTE_READY [label="X / Back", color="#fbbf24", style=dashed];
+
+    OPT_SHEET -> POI_SHEET [label="POI", color="#c084fc"];
+    OPT_SHEET -> STATUS_SHEET [label="Status", color="#c084fc"];
+    OPT_SHEET -> LIST_SHEET [label="List", color="#c084fc"];
+
+    MAP_IDLE -> TOUCH_MODAL [label="1s Touch / Rechtsklick", color="#fb7185"];
+    MAP_ROUTE_READY -> TOUCH_MODAL [label="1s Touch / Rechtsklick", color="#fb7185"];
+    POI_SHEET -> TOUCH_MODAL [label="POI-Zeile", color="#fb7185"];
+    STATUS_SHEET -> TOUCH_MODAL [label="LoRa-Node", color="#fb7185"];
+    TOUCH_MODAL -> MAP_ROUTING [label="Start / Ziel / + Stopp", color="#4ade80"];
+    TOUCH_MODAL -> MAP_IDLE [label="Abbrechen", color="#fbbf24", style=dashed];
+
+    MAP_IDLE -> BTC_APP [label="Local Tiles :8092", color="#f7931a", style=dashed];
+    STATUS_SHEET -> BTC_APP [label="LoRa / MeshCore", color="#f7931a", style=dashed];
+}
