@@ -59,6 +59,32 @@ g++ -std=c++20 -O3 -Icore tools/zap_los_cli.cpp -lm -o zap_los_cli
 
 ---
 
+## Quickstart: Installing the Monaco Offline Demo (`4.2 MB`)
+
+Download **`zap-v0.1.0-beta-arm64.apk`** and **`zap-demo-monaco.zip`** from [Releases](https://github.com/crlgilibn/zap/releases/tag/v0.1.0-beta).
+
+### Android (`adb` or file manager)
+1. Install the APK (`adb install -r zap-v0.1.0-beta-arm64.apk`) and launch ZAP once so Android creates its app folder.
+2. Extract **`zap-demo-monaco.zip`** directly into:
+   ```text
+   /sdcard/Android/data/de.ibz.zap/files/
+   ```
+   *(Via `adb`:)*
+   ```bash
+   unzip zap-demo-monaco.zip -d monaco_demo
+   adb shell mkdir -p /sdcard/Android/data/de.ibz.zap/files
+   adb push monaco_demo/. /sdcard/Android/data/de.ibz.zap/files/
+   ```
+   Files placed in `/sdcard/Android/data/de.ibz.zap/files/`:
+   - `europe_z13.pmtiles` — Monaco z0–z15 offline vector map
+   - `dach_r0_c0.*` — Monaco offline routing graph
+   - `dach_dem.bin` — 30 m Copernicus elevation model (Port Hercule 2 m → Tête de Chien 534 m)
+   - `dach_pois.bin` — 494 POIs (Port Hercule, ferries, pharmacies, hotels, restaurants)
+   - `dach_places.tsv` — Monaco & Côte d'Azur place index
+3. Reopen ZAP. For a regional demo (or when GPS is outside the loaded area), ZAP automatically disables GPS lock and zooms straight to **Monaco**.
+
+---
+
 ## Data Attribution & License
 
 - Map data: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
