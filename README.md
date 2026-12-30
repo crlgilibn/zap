@@ -1,5 +1,10 @@
 # ZAP Open Core
 
+
+<p align="center">
+  <img src="doc/screenshot_s8_monaco.png" alt="ZAP on Samsung Galaxy S8 (Monaco Offline Demo)" width="320" />
+</p>
+
 **Offline 868 MHz LoRa Line-of-Sight & 1st Fresnel Zone Engine, Zero-Dependency BLE Radio Reader, Offline Map Styling, and Companion Bridge to [`crlgilibn/btc`](https://github.com/crlgilibn/btc).**
 
 ZAP is an offline-first terrain, navigation, and off-grid radio toolkit built on a portable C++20 core (Android, Linux PC, iOS-ready) with zero cloud dependencies, zero tracking, and offline vector maps (`PMTiles` + MapLibre GL JS).
